@@ -1,0 +1,24 @@
+{
+  "target": "订单处理的重试幂等状态机",
+  "property": "同一 request_id 的重试在任何交错次序下最多产生一次副作用",
+  "scope": "bounded",
+  "scope_detail": "TLA+ 有界模型：最多 3 个并发进程，request_id 域大小 2",
+  "tool": "tla+",
+  "tool_version": "tlc 1.0.12 / java 21",
+  "claim_level": "L2",
+  "reachability_checked": true,
+  "properties_listed": true,
+  "assumptions_declared": true,
+  "counterexamples": [
+    {
+      "trace": "P1 提交 → P2 超时重试 → P1 二次提交",
+      "disposition": "fixed",
+      "regression_filed": true
+    }
+  ],
+  "open_items": [],
+  "trusted_base": ["模型限界：3 进程", "抽象掉网络延迟的具体数值"],
+  "model_to_impl_mapping": "状态机与 order_service.py handle_retry 对齐；侧信道与 DB 事务隔离不在模型内",
+  "reproduce_command": "tlc Spec.tla -config Spec.cfg -workers 4",
+  "boundary_statement": "仅保证有界模型内无违背；不外推到任意并发规模或实现层的数据库隔离问题"
+}
